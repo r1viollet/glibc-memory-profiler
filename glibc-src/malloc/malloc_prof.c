@@ -55,7 +55,7 @@
  * Global profiler configuration
  * ----------------------------------------------------*/
 
-static int mp_global_enabled = -1;                   /* -1 = uninitialized, 0=off, 1=on */
+int __mp_global_enabled __attribute__((visibility ("hidden"))) = -1; /* -1 = uninitialized, 0=off, 1=on */
 static uint64_t mp_sample_stride_bytes = 512 * 1024; /* default mean stride 512KB */
 static int mp_stats_enabled = 0;                     /* dump human stats */
 static const char *mp_out_base = NULL;               /* binary dump path */
@@ -200,14 +200,14 @@ mp_compute_next_sample(struct __mp_tls *st)
  * ----------------------------------------------------*/
 
 static void
-mp_global_init_if_needed(void)
+__mp_global_init_if_needed(void)
 {
-    if (mp_global_enabled != -1)
+    if (__mp_global_enabled != -1)
         return;
 
     const char *env = getenv("GLIBC_MALLOC_PROFILE");
     if (env && env[0] == '1') {
-        mp_global_enabled = 1;
+        __mp_global_enabled = 1;
 
         const char *stride_env = getenv("GLIBC_MALLOC_PROFILE_BYTES");
         if (stride_env) {
@@ -226,7 +226,7 @@ mp_global_init_if_needed(void)
             mp_out_base = out_env;
 
     } else {
-        mp_global_enabled = 0;
+        __mp_global_enabled = 0;
     }
 }
 
@@ -300,8 +300,8 @@ mp_record_site(struct __mp_tls *st, uintptr_t pc, size_t size)
 void
 __mp_on_alloc(size_t size, void *ptr)
 {
-    mp_global_init_if_needed();
-    if (!mp_global_enabled)
+    __mp_global_init_if_needed();
+    if (!__mp_global_enabled)
         return;
 
     struct __mp_tls *st = &__mp_tls_state;
@@ -454,7 +454,7 @@ mp_dump_thread_to_file(const struct __mp_tls *st)
 static void __attribute__((destructor))
 __mp_dump_stats_destructor(void)
 {
-    if (!mp_global_enabled)
+    if (!__mp_global_enabled)
         return;
 
     struct __mp_tls *st = &__mp_tls_state;

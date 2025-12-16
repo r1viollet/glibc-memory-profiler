@@ -3500,7 +3500,7 @@ __libc_malloc (size_t bytes)
     {
 	    result = tag_new_usable (tcache_get (tc_idx));
       if (result != NULL) {
-        __mp_on_alloc(bytes, result);
+        __mp_maybe_on_alloc(bytes, result);
       return result;
       }
     }
@@ -3512,7 +3512,7 @@ __libc_malloc (size_t bytes)
 	  if (victim != NULL) {
       result = tag_new_usable (victim);
       if (result != NULL) {
-      __mp_on_alloc(bytes, result);
+      __mp_maybe_on_alloc(bytes, result);
       return result;
       } 
 
@@ -3522,7 +3522,7 @@ __libc_malloc (size_t bytes)
 #endif
   
   result = __libc_malloc2 (bytes);
-  if (result != NULL) __mp_on_alloc(bytes, result);
+  if (result != NULL) __mp_maybe_on_alloc(bytes, result);
   return result;
 }
 libc_hidden_def (__libc_malloc)

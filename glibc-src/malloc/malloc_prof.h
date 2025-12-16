@@ -28,6 +28,9 @@ struct __mp_tls {
 
 extern __thread struct __mp_tls __mp_tls_state;
 
+/* Global enable flag (-1 = uninitialized, 0 = off, 1 = on).  */
+extern int __mp_global_enabled __attribute__((visibility ("hidden")));
+
 /* Per-sample context passed to external hook. */
 struct mp_sample_ctx {
     void            *user_pc;   /* caller of malloc / __libc_malloc (RA(1)) */
@@ -49,6 +52,14 @@ int __mp_register_handler(mp_sample_handler_t cb)
     __attribute__ ((visibility ("default")));
 
 /* Called from malloc.c on each successful allocation. */
-void __mp_on_alloc(size_t size, void *ptr);
+void __mp_on_alloc(size_t size, void *ptr)
+    __attribute__((visibility ("hidden")));
+
+static inline void
+__mp_maybe_on_alloc(size_t size, void *ptr)
+{
+    if (__glibc_unlikely(__mp_global_enabled))
+        __mp_on_alloc(size, ptr);
+}
 
 #endif /* _MALLOC_PROF_H */

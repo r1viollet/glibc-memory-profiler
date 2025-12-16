@@ -6,8 +6,8 @@ import platform
 from pathlib import Path
 import statistics as stats
 
-NUM_RUNS = 100
-PIN_CPU = "2" 
+NUM_RUNS = int(os.environ.get("MPROF_NUM_RUNS", "100"))
+PIN_CPU = os.environ.get("MPROF_PIN_CPU", "2")
 
 # Detect architecture to choose the correct Dynamic Linker
 ARCH = platform.machine()
